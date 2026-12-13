@@ -6,6 +6,7 @@ USE_SUDO = False  # turned on by the --sudo flag, used ONLY for dmidecode
 # Allow-list: fixed commands. Nothing typed by the user or the LLM goes into them.
 COMMANDS = {
     "lscpu": ["lscpu"],
+    "free": ["free", "-h"],
     "lsblk": ["lsblk", "-J", "-d", "-o", "NAME,SIZE,TYPE,TRAN,ROTA,MODEL"],
     "lspci": ["lspci"],
     "dmidecode": ["dmidecode", "-t", "memory"],
@@ -75,6 +76,10 @@ def get_memory():
         result["usable_ram_gib"] = round(kb / 1024 ** 2, 1)
     except (OSError, KeyError, ValueError) as e:
         result["usable_ram_error"] = str(e)
+    out, err = run("free")
+    if not err:
+        row = out.splitlines()[1].split()
+        result["current_usage"] = {"total": row[1], "used": row[2], "available": row[-1]}
     out, err = run("dmidecode")
     result["slot_details"] = {"error": err} if err else parse_dmidecode(out)
     return result
