@@ -58,12 +58,14 @@ def parse_dmidecode(text):
             slots.append({"slot": f.get("Locator"), "size": f.get("Size"),
                           "type": f.get("Type"), "speed": f.get("Speed"),
                           "form_factor": f.get("Form Factor")})
+    if not slots:
+        return {"error": "RAM slot details are not available on this system"}
     used = [s for s in slots if to_gb(s["size"])]
     return {"total_slots": len(slots), "used_slots": len(used),
             "free_slots": len(slots) - len(used),
             "installed_gb": sum(to_gb(s["size"]) for s in used),
             "board_max_gb": max_gb or None, "slots": slots,
-            "note": "Reported by firmware; can be wrong. Soldered RAM cannot be replaced."}
+            "note": "Reported by firmware; can be wrong."}
 
 def get_memory():
     result = {}

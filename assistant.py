@@ -68,6 +68,9 @@ def main():
             continue
         source = ", ".join(used) if used else "none - no new system check"
         print(f"Bot: {text}\n[checked: {source}]")
+        if used and "microsoft" in os.uname().release.lower():
+            print("[note: running in WSL, values describe the virtual machine, "
+                  "not necessarily the physical laptop]")
 
 if __name__ == "__main__":
     main()
